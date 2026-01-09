@@ -1,5 +1,5 @@
 
-import("hello.b") The period inside the import command is not executed
+import(hello) The period inside the import command is not executed
 
 >+++++++[>++++<-]>++++.<++++++++++[>+++++++++<-]>---.--------.+++.------.--------.
 

@@ -1,5 +1,5 @@
 
-<img src="assets/b_logo/5.png" style="width: 100px; height: 100px;">
+<img src="assets/b_logo/5.png" style="width: 200px; height: 200px;">
 
 # B
 ## B Programming Language
@@ -25,28 +25,28 @@ Comments can be written anywhere in the code, all characters that are not comman
 | `[` | If the byte at the data pointer is zero, then instead of moving the instruction pointer forward to the next command, jump it forward to the command after the matching `]` command. |
 | `]` | If the byte at the data pointer is nonzero, then instead of moving the instruction pointer forward to the next command, jump it back to the command after the matching `[` command. |
 
-### imports
+### Imports
 
-B supports importing files using the `import` command.
-
-hello.b
-```brainfuck
-+[----->+++<]>+.---.+++++++..+++.
-```
+B supports modular programming using the `import` command. You can import other B files or standard library modules (bastions) without quotes.
 
 main.b
 ```brainfuck
-
-import("hello.b") The period inside the import command is not executed
+import(hello)
 
 >+++++++[>++++<-]>++++.<++++++++++[>+++++++++<-]>---.--------.+++.------.--------.
-
-Comments can be written anywhere
-
 ```
 
-This imports the code from hello.b right in the exact position of the import command.
-The `hello.b` file prints "hello" to the console, and the rest of the `main.b` file prints "world" to the console.
+When you use `import(module)`, B matches it in the following order:
+1.  **Local File**: Looks for `module.b` or `module` in the current directory.
+2.  **Bastions (Standard Lib)**: Looks for `module.b` or `module` in the `bastions/` folder.
+
+This prevents circular dependency crashes and allows you to build reusable libraries easily.
+
+### Bastions
+
+In B, we refer to modules/libraries as bastions. A bastion is a B program that can be imported into another B program.
+This repo has a LOT of bastions that you can use to write your programs.
+You can find all bastions in the [Bastions folder](bastions/readme.md).
 
 ### Running B
 

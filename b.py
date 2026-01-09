@@ -3,19 +3,56 @@ import sys
 import os
 import re
 
-def load_code(filepath, base_dir=None):
-    if base_dir is None:
-        base_dir = os.path.dirname(os.path.abspath(filepath))
+def load_code(filepath, visited=None):
+    if visited is None:
+        visited = set()
     
-    with open(filepath, 'r') as f:
+    abs_path = os.path.abspath(filepath)
+    if abs_path in visited:
+        return ""
+    
+    visited.add(abs_path)
+    
+    with open(abs_path, 'r') as f:
         code = f.read()
     
-    import_pattern = r'import\("([^"]+)"\)'
+    base_dir = os.path.dirname(abs_path)
+    # Assume bastions is in the same directory as this script
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    bastions_dir = os.path.join(script_dir, 'bastions')
     
+    import_pattern = r'import\(([^)]+)\)'
+    
+    def resolve_path(module_name):
+        # 1. Local File: module.b or module
+        local_candidates = [
+            os.path.join(base_dir, module_name + '.b'),
+            os.path.join(base_dir, module_name)
+        ]
+        for cand in local_candidates:
+            if os.path.exists(cand):
+                return cand
+        
+        # 2. Bastions: bastions/module.b or bastions/module
+        bastion_candidates = [
+            os.path.join(bastions_dir, module_name + '.b'),
+            os.path.join(bastions_dir, module_name)
+        ]
+        for cand in bastion_candidates:
+            if os.path.exists(cand):
+                return cand
+        
+        return None
+
     def replace_import(match):
-        import_path = match.group(1)
-        full_path = os.path.join(base_dir, import_path)
-        return load_code(full_path, os.path.dirname(full_path))
+        module_name = match.group(1).strip()
+        full_path = resolve_path(module_name)
+        
+        if full_path:
+            return load_code(full_path, visited)
+        else:
+            print(f"Warning: Module '{module_name}' not found.", file=sys.stderr)
+            return ""
     
     code = re.sub(import_pattern, replace_import, code)
     
